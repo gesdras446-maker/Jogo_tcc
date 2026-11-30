@@ -29,21 +29,27 @@ import gmG  from './Vilão/Grande Monstro/Grande.png';
 const BM_FRAMES = [bm1, bm2, bm3, bm4, bm5, bm6, bm7, bm8];
 const GM_FRAMES = [gm2, gm3, gm4, gm5, gm6, gm7, gm8, gm9, gm10, gm11, gm12, gmG];
 
-const FUSION_DURATION   = 4.0;   // segundos de animação de fusão
+const FUSION_DURATION   = 4.2;   // segundos de animação de fusão
 const CHASE_SPEED       = 5.5;   // unidades/s do Grande Monstro
-const ATTACK_RANGE      = 2.0;   // distância para causar dano
+const ATTACK_RANGE      = 2.2;   // distância para causar dano
 const ATTACK_DAMAGE     = 30;    // dano por acerto
 const ATTACK_COOLDOWN   = 1.2;   // segundos entre ataques
-const GM_SIZE           = 5.5;   // tamanho do sprite do Grande Monstro
-const BM_SIZE           = 3.5;   // tamanho dos sprites de Blood Monster na fusão
+const GM_SIZE           = 6.2;   // tamanho colossal do Grande Monstro
+const BM_SIZE           = 3.6;   // tamanho dos sprites de Blood Monster na fusão
 const GM_FRAME_RATE     = 8;     // fps de animação do Grande Monstro
 
-// Posições iniciais dos 4 Blood Monsters ao redor do ponto de fusão
+// Posições iniciais dos 10 Blood Monsters formando uma horda ao redor do ritual
 const BM_OFFSETS = [
-  { x: -7, z: -7 },
-  { x:  7, z: -7 },
-  { x: -7, z:  7 },
-  { x:  7, z:  7 },
+  { x: -6.5, z:  0.0 }, // Oeste
+  { x:  6.5, z:  0.0 }, // Leste
+  { x:  0.0, z: -5.5 }, // Norte
+  { x:  0.0, z:  5.5 }, // Sul
+  { x: -5.2, z: -4.2 }, // Noroeste
+  { x:  5.2, z: -4.2 }, // Nordeste
+  { x: -5.2, z:  4.2 }, // Sudoeste
+  { x:  5.2, z:  4.2 }, // Sudeste
+  { x: -3.8, z: -2.6 }, // Anel interno Noroeste
+  { x:  3.8, z:  2.6 }, // Anel interno Sudeste
 ];
 
 export class GrandeMonstro {
@@ -67,9 +73,10 @@ export class GrandeMonstro {
 
     const loader = new THREE.TextureLoader();
 
-    // ── Blood Monster sprites (4 instâncias) ──────────────────────────
+    // ── Blood Monster sprites (4 instâncias convergindo) ─────────────────
     this.bmTextures = BM_FRAMES.map((src) => {
       const t = loader.load(src);
+      t.colorSpace = THREE.SRGBColorSpace;
       t.magFilter = THREE.NearestFilter;
       return t;
     });
@@ -94,15 +101,18 @@ export class GrandeMonstro {
       z: fusionZ + off.z,
     }));
 
-    // ── Grande Monstro sprite (inicialmente invisível) ─────────────────
+    // ── Grande Monstro sprite (inicialmente invisível, tom carne/sangue escuro e aterrorizante) ───
     this.gmTextures = GM_FRAMES.map((src) => {
       const t = loader.load(src);
+      t.colorSpace = THREE.SRGBColorSpace;
       t.magFilter = THREE.NearestFilter;
       return t;
     });
 
+    // Tom carne/sangue coagulado (não fica branco nem vermelho neon saturado)
     this.gmMat = new THREE.SpriteMaterial({
       map: this.gmTextures[0],
+      color: new THREE.Color(0x7c2828),
       transparent: true,
       opacity: 0,
       depthWrite: false,
@@ -112,10 +122,10 @@ export class GrandeMonstro {
     this.gmSprite.position.set(fusionX, GM_SIZE / 2, fusionZ);
     scene.add(this.gmSprite);
 
-    // ── Flash de fusão (plano vermelho/branco semi-transparente) ────────
-    const flashGeo = new THREE.PlaneGeometry(10, 10);
+    // ── Flash de fusão (impacto místico vermelho-carmesim) ─────────────
+    const flashGeo = new THREE.PlaneGeometry(12, 12);
     this.flashMat  = new THREE.MeshBasicMaterial({
-      color: 0xff2200,
+      color: 0xcc2233,
       transparent: true,
       opacity: 0,
       depthWrite: false,
@@ -125,6 +135,25 @@ export class GrandeMonstro {
     this.flashMesh.rotation.x = -Math.PI / 2;
     this.flashMesh.position.set(fusionX, 0.05, fusionZ);
     scene.add(this.flashMesh);
+
+    // ── Aura / Poça de Sangue Sombria no Chão ─────────────────────────
+    const auraGeo = new THREE.RingGeometry(1.2, 3.4, 24);
+    this.auraMat = new THREE.MeshBasicMaterial({
+      color: 0x4a0e0e,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    this.auraMesh = new THREE.Mesh(auraGeo, this.auraMat);
+    this.auraMesh.rotation.x = -Math.PI / 2;
+    this.auraMesh.position.set(fusionX, 0.06, fusionZ);
+    scene.add(this.auraMesh);
+
+    // ── Luz Sinistra de Sangue Escuro (atmosférica, sem ofuscar) ───────
+    this.light = new THREE.PointLight(0xa32a2a, 0, 14);
+    this.light.position.set(fusionX, 2.8, fusionZ);
+    scene.add(this.light);
 
     // posição atual do Grande Monstro (para chase)
     this.pos = new THREE.Vector3(fusionX, GM_SIZE / 2, fusionZ);
@@ -152,13 +181,16 @@ export class GrandeMonstro {
   update(playerPos, dt, elapsed) {
     if (this._destroyed) return { attacked: false, damage: 0 };
 
-    // ── Animação do Blood Monster ──────────────────────────────────────
+    // ── Animação do Blood Monster (passadas desincronizadas para visual de horda) ──
     this.bmFrameTimer += dt;
     if (this.bmFrameTimer >= 1 / GM_FRAME_RATE) {
       this.bmFrameTimer = 0;
       this.bmFrameIdx   = (this.bmFrameIdx + 1) % BM_FRAMES.length;
-      const bmTex = this.bmTextures[this.bmFrameIdx];
-      this.bmSprites.forEach((sp) => { sp.material.map = bmTex; sp.material.needsUpdate = true; });
+      this.bmSprites.forEach((sp, i) => {
+        const frameIdx = (this.bmFrameIdx + i * 2) % BM_FRAMES.length;
+        sp.material.map = this.bmTextures[frameIdx];
+        sp.material.needsUpdate = true;
+      });
     }
 
     // ── Animação do Grande Monstro ─────────────────────────────────────
@@ -180,7 +212,7 @@ export class GrandeMonstro {
       this.fusionTimer += dt;
       const t = Math.min(this.fusionTimer / FUSION_DURATION, 1.0);
 
-      // Fase 1 (0–50 %): Blood Monsters convergem
+      // Fase 1 (0–50 %): Horda de Blood Monsters converge para o centro
       if (t < 0.5) {
         const lerp = t / 0.5; // 0→1 durante a primeira metade
         this.bmSprites.forEach((sp, i) => {
@@ -188,19 +220,24 @@ export class GrandeMonstro {
           sp.position.x = start.x + (this.fusionX - start.x) * lerp;
           sp.position.z = start.z + (this.fusionZ - start.z) * lerp;
           // pulsar escala
-          const pulse = 1.0 + 0.15 * Math.sin(elapsed * 10);
+          const pulse = 1.0 + 0.15 * Math.sin(elapsed * 10 + i);
           sp.scale.set(BM_SIZE * pulse, BM_SIZE * pulse, 1);
           sp.material.opacity = 1;
         });
         this.gmMat.opacity = 0;
         this.flashMat.opacity = 0;
+        if (this.auraMat) this.auraMat.opacity = lerp * 0.7;
+        if (this.light) {
+          this.light.intensity = lerp * 2.5;
+          this.light.position.set(this.fusionX, 2.0, this.fusionZ);
+        }
       }
 
-      // Fase 2 (50–75 %): Flash + BMs desaparecem + GM aparece
+      // Fase 2 (50–75 %): Flash + BMs desaparecem + GM aparece com explosão de carne e sangue
       else if (t < 0.75) {
         const sub = (t - 0.5) / 0.25; // 0→1
         const flashPeak = Math.sin(sub * Math.PI); // sobe e desce
-        this.flashMat.opacity = flashPeak * 0.85;
+        this.flashMat.opacity = flashPeak * 0.95;
 
         this.bmSprites.forEach((sp) => {
           sp.material.opacity = 1 - sub;
@@ -208,19 +245,29 @@ export class GrandeMonstro {
           sp.position.z = this.fusionZ;
         });
 
-        // Grande Monstro aparece e pulsa
+        // Grande Monstro aparece e pulsa com tons orgânicos de sangue escuro
         this.gmMat.opacity = sub;
-        const gmPulse = 1.0 + 0.4 * sub;
+        this.gmMat.color.setRGB(0.50, 0.17, 0.17);
+        const gmPulse = 1.0 + 0.45 * sub;
         this.gmSprite.scale.set(GM_SIZE * gmPulse, GM_SIZE * gmPulse, 1);
+        if (this.auraMat) this.auraMat.opacity = 0.85;
+        if (this.light) {
+          this.light.intensity = 2.5 + flashPeak * 4.5;
+        }
       }
 
-      // Fase 3 (75–100 %): GM estabiliza, flash some
+      // Fase 3 (75–100 %): GM estabiliza, aura firma
       else {
         const sub = (t - 0.75) / 0.25; // 0→1
         this.bmSprites.forEach((sp) => { sp.material.opacity = 0; });
         this.gmMat.opacity = 1;
-        this.flashMat.opacity = (1 - sub) * 0.3;
+        this.flashMat.opacity = (1 - sub) * 0.35;
         this.gmSprite.scale.set(GM_SIZE, GM_SIZE, 1);
+        this.gmMat.color.setRGB(0.48, 0.16, 0.16);
+        if (this.auraMat) this.auraMat.opacity = 0.55;
+        if (this.light) {
+          this.light.intensity = 3.2 + Math.sin(elapsed * 6) * 0.8;
+        }
       }
 
       // Fim da fusão → começa perseguição
@@ -247,6 +294,19 @@ export class GrandeMonstro {
       }
 
       this.gmSprite.position.set(this.pos.x, GM_SIZE / 2, this.pos.z);
+      if (this.auraMesh) {
+        this.auraMesh.position.set(this.pos.x, 0.06, this.pos.z);
+        const auraPulse = 1.0 + 0.12 * Math.sin(elapsed * 6);
+        this.auraMesh.scale.set(auraPulse, auraPulse, 1);
+      }
+      if (this.light) {
+        this.light.position.set(this.pos.x, 2.8, this.pos.z);
+        this.light.intensity = 2.4 + Math.sin(elapsed * 6) * 0.6;
+      }
+
+      // Pulsação orgânica sutil das fibras musculares e sangue da besta (escuro e sombrio)
+      const pulseFlesh = 0.04 * Math.sin(elapsed * 4);
+      this.gmMat.color.setRGB(0.48 + pulseFlesh, 0.16 + pulseFlesh * 0.3, 0.17 + pulseFlesh * 0.3);
 
       // Verificar ataque
       this.attackTimer += dt;
@@ -271,6 +331,8 @@ export class GrandeMonstro {
     this.bmSprites.forEach((sp) => this.scene.remove(sp));
     this.scene.remove(this.gmSprite);
     this.scene.remove(this.flashMesh);
+    if (this.auraMesh) this.scene.remove(this.auraMesh);
+    if (this.light) this.scene.remove(this.light);
   }
 }
 

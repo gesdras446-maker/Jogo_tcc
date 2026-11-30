@@ -20,6 +20,7 @@ export function createAct3Environment(scene) {
 
   // Monstro de sangue removido da área de ácido a pedido do usuário. Apenas o guardião final no santuário.
   const enemySpawnPoints = [
+
     { x: 142.0, z: 2.0, name: 'Guardião Cego do Portal', patrolRadius: 3.5 },
   ];
 
@@ -872,15 +873,13 @@ export function createAct3Environment(scene) {
 
   interactiveObjects.push({
     id: 'door_choice',
-    type: 'locked_demo_ending',
+    type: 'ending_choice',
     endingId: 1,
     choiceName: 'A Porta Ancestral',
-    x: 153.0,
+    x: 151.2,
     z: -5.0,
-    radius: 3.2,
-    prompt: '[E] A Porta Ancestral',
-    dialogueSpeaker: 'A PORTA ANCESTRAL',
-    dialogueText: 'Esse caminho não está disponível nesse momento.',
+    radius: 3.5,
+    prompt: '[E] Escapar pela Porta Ancestral',
   });
 
   // 2. ESCOLHA 2: O BUEIRO FÉTIDO SUBTERRÂNEO (Z = +5.0, X = 153.0) -> Final #2
@@ -925,15 +924,13 @@ export function createAct3Environment(scene) {
 
   interactiveObjects.push({
     id: 'manhole_choice',
-    type: 'locked_demo_ending',
+    type: 'ending_choice',
     endingId: 2,
     choiceName: 'O Bueiro Fétido',
-    x: 153.0,
+    x: 151.2,
     z: 5.0,
-    radius: 3.2,
-    prompt: '[E] O Bueiro Fétido',
-    dialogueSpeaker: 'O BUEIRO FÉTIDO',
-    dialogueText: 'Esse caminho não está disponível nesse momento.',
+    radius: 3.5,
+    prompt: '[E] Escapar pelo Bueiro Fétido',
   });
 
   // ========================================================

@@ -23,7 +23,7 @@ app.innerHTML = `
   <!-- Top Right Actions Bar -->
   <div class="top-actions-bar">
     <button class="btn-top-player" id="topPlayerBtn" title="Trocar Jogador / Perfil">👤 <span id="topPlayerName">Aventureiro</span></button>
-    <button class="btn-top-endings" id="topEndingsBtn">🏆 FINAIS (<span class="endings-counter-val">0/2</span>)</button>
+    <button class="btn-top-endings" id="topEndingsBtn">🏆 FINAIS (<span class="endings-counter-val">0/4</span>)</button>
     <button class="btn-top-menu" id="openMenuBtn">⚙️ MENU (ESC)</button>
   </div>
 
@@ -444,7 +444,7 @@ app.innerHTML = `
       </div>
       <div class="victory-buttons">
         <button class="victory-btn primary" id="btnPlayAgain">🔄 Jogar Novamente</button>
-        <button class="victory-btn" id="btnVictoryViewEndings">🏆 Coleção de Finais (<span class="endings-counter-val">0/2</span>)</button>
+        <button class="victory-btn" id="btnVictoryViewEndings">🏆 Coleção de Finais (<span class="endings-counter-val">0/4</span>)</button>
         <button class="victory-btn" id="btnVictoryMenu">🏠 Menu Principal</button>
       </div>
     </div>
@@ -473,27 +473,27 @@ app.innerHTML = `
 
       <div class="secret-ending-actions">
         <button class="secret-ending-btn primary" id="btnSecretPlayAgain">🔄 Jogar Novamente</button>
-        <button class="secret-ending-btn secondary" id="btnSecretViewEndings">🏆 Ver Coleção de Finais (<span class="endings-counter-val">0/2</span>)</button>
+        <button class="secret-ending-btn secondary" id="btnSecretViewEndings">🏆 Ver Coleção de Finais (<span class="endings-counter-val">0/4</span>)</button>
         <button class="secret-ending-btn secondary" id="btnSecretMainMenu">🏠 Menu Principal</button>
       </div>
     </div>
   </div>
 
-  <!-- ENDINGS & ACHIEVEMENTS GALLERY MODAL (COLEÇÃO DEMO 2/4) -->
+  <!-- ENDINGS & ACHIEVEMENTS GALLERY MODAL (COLEÇÃO DEMO 4/4) -->
   <div class="endings-modal-overlay hidden" id="endingsModal">
     <div class="endings-modal-card">
       <div class="endings-modal-header">
         <div class="endings-modal-title">🏆 GALERIA DE FINAIS & CONQUISTAS</div>
         <div class="endings-progress-wrapper">
           <div class="endings-progress-text">
-            <span>Progresso da Demo:</span>
-            <span id="endingsProgressText">0 de 2 Descobertos (0%)</span>
+            <span>Progresso dos Finais:</span>
+            <span id="endingsProgressText">0 de 4 Descobertos (0%)</span>
           </div>
           <div class="endings-progress-bg">
             <div class="endings-progress-fill" id="endingsProgressFill"></div>
           </div>
           <div class="endings-demo-subtext">
-            🎮 <strong>Versão Demo:</strong> 2 finais disponíveis para alcançar • 4 finais no jogo completo
+            🎮 <strong>Finais Disponíveis:</strong> Todos os 4 finais disponíveis para descobrir!
           </div>
         </div>
       </div>
@@ -555,7 +555,7 @@ app.innerHTML = `
       <div class="menu-buttons">
         <button class="menu-btn primary" id="btnNewGame">⚔️ Novo Jogo</button>
         <button class="menu-btn" id="btnContinue">💾 Continuar</button>
-        <button class="menu-btn" id="btnOpenEndingsMenu">🏆 Finais & Conquistas (<span class="endings-counter-val">0/2</span>)</button>
+        <button class="menu-btn" id="btnOpenEndingsMenu">🏆 Finais & Conquistas (<span class="endings-counter-val">0/4</span>)</button>
         <button class="menu-btn primary" id="btnResumeGame" style="display: none;">▶️ Voltar ao Jogo</button>
         <button class="menu-btn" id="btnRestartAct" style="display: none;">🔄 Reiniciar Ato</button>
         <button class="menu-btn" id="btnSaveGame" style="display: none;">💾 Salvar Jogo</button>
@@ -757,6 +757,32 @@ function playSound(type) {
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.6);
+  } else if (type === 'monster_roar') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(55, now);
+    osc.frequency.linearRampToValueAtTime(130, now + 0.35);
+    osc.frequency.exponentialRampToValueAtTime(32, now + 1.4);
+    gain.gain.setValueAtTime(0.55 * masterVol, now);
+    gain.gain.linearRampToValueAtTime(0.75 * masterVol, now + 0.35);
+    gain.gain.linearRampToValueAtTime(0, now + 1.4);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.4);
+
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(45, now);
+    subOsc.frequency.linearRampToValueAtTime(28, now + 1.4);
+    subGain.gain.setValueAtTime(0.6 * masterVol, now);
+    subGain.gain.linearRampToValueAtTime(0, now + 1.4);
+    subOsc.connect(subGain);
+    subGain.connect(ctx.destination);
+    subOsc.start(now);
+    subOsc.stop(now + 1.4);
   } else if (type === 'victory') {
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -836,30 +862,30 @@ const btnClosePlayerModalEl = document.querySelector('#btnClosePlayerModal');
 const recentPlayersListEl = document.querySelector('#recentPlayersList');
 
 // ========================================================
-// 4 ENDINGS ACHIEVEMENT & TRACKING SYSTEM (2 DISPONÍVEIS NA DEMO)
+// 4 ENDINGS ACHIEVEMENT & TRACKING SYSTEM (TODOS DISPONÍVEIS)
 // ========================================================
 const TOTAL_ENDINGS = 4;
-const DEMO_TOTAL_ENDINGS = 2;
-const DEMO_AVAILABLE_IDS = [3, 4];
+const DEMO_TOTAL_ENDINGS = 4;
+const DEMO_AVAILABLE_IDS = [1, 2, 3, 4];
 
 const ENDINGS_DATA = [
   {
     id: 1,
     number: '#1',
-    title: 'Desbloqueado só na versão completa',
-    desc: 'Este final não pode ser alcançado nesta versão demo. Estará disponível no lançamento da versão completa do jogo!',
+    title: 'Fuga pela Porta Ancestral',
+    desc: 'Você forçou as portas ancestrais de carvalho reforçado e escapou das catacumbas antes que o Grande Monstro pudesse alcançá-lo.',
     icon: '🚪',
     image: null,
-    availableInDemo: false,
+    availableInDemo: true,
   },
   {
     id: 2,
     number: '#2',
-    title: 'Desbloqueado só na versão completa',
-    desc: 'Este final não pode ser alcançado nesta versão demo. Estará disponível no lançamento da versão completa do jogo!',
+    title: 'Fuga pelo Bueiro Fétido',
+    desc: 'Você arrancou a grade de ferro e rastejou pelos dejetos fétidos das galerias subterrâneas até alcançar a superfície em segurança.',
     icon: '🕳️',
     image: null,
-    availableInDemo: false,
+    availableInDemo: true,
   },
   {
     id: 3,
@@ -1060,7 +1086,7 @@ async function populateRecentPlayers() {
       return `
         <button type="button" class="player-tag-btn ${isActive ? 'active' : ''}" data-player="${escapeHtml(p.name)}">
           <span class="player-tag-name">👤 ${escapeHtml(p.name)} ${isActive ? '★ (Ativa)' : ''}</span>
-          <span class="player-tag-meta">🏆 ${p.endings_count || 0}/2 finais • ${saveText}</span>
+          <span class="player-tag-meta">🏆 ${p.endings_count || 0}/4 finais • ${saveText}</span>
         </button>
       `;
     }).join('');
@@ -2353,6 +2379,11 @@ let act3Enemies = [];
 let grandeMonstro = null;
 let grandeMonstroTriggered = false;
 let cultistBridgeEventTriggered = false;
+let isFusionCinematic = false;
+let fusionCinematicTimer = 0;
+let fusionRoarPlayed = false;
+let fusionCamStart = { x: 0, z: 0 };
+let screenShakeIntensity = 0;
 
 function spawnDungeonEnemies() {
   if (dungeonEnemies.length === 0) {
@@ -2904,6 +2935,26 @@ function triggerEnding(endingId) {
       victoryTextEl.innerHTML = `
         <strong>PACTO CONSUMADO!</strong> Você se prostrou perante o Cultista Supremo e abriu seu espírito ao Grande Cthulhu.<br><br>
         Tentáculos de energia cósmica envolveram seu corpo enquanto sua consciência mortal se dissolvia no infinito do cosmo. Você não é mais apenas um humano... você é o Receptáculo Sagrado que trará o reinado das profundezas à Terra!
+      `;
+    }
+  } else if (endingId === 1) {
+    if (victoryImageWrapperEl) victoryImageWrapperEl.classList.add('hidden');
+    if (victoryQuoteEl) victoryQuoteEl.textContent = '"A luz da superfície nunca pareceu tão preciosa após as catacumbas de sangue."';
+    if (victoryTextEl) {
+      victoryTextEl.innerHTML = `
+        <strong>FUGA TRIUNFAL PELA PORTA ANCESTRAL!</strong><br><br>
+        Você correu com todas as suas forças e forçou a pesada porta ancestral de carvalho e ferro. As dobradiças milenares se romperam com um estalo ensurdecedor e você se atirou para fora do templo profano!<br><br>
+        O Grande Monstro rugiu em fúria atrás de você, mas as portas se fecharam em seu rastro. Você sobreviveu ao pesadelo e escapou com vida!
+      `;
+    }
+  } else if (endingId === 2) {
+    if (victoryImageWrapperEl) victoryImageWrapperEl.classList.add('hidden');
+    if (victoryQuoteEl) victoryQuoteEl.textContent = '"O cheiro nauseante do esgoto foi o ar mais puro que você já respirou."';
+    if (victoryTextEl) {
+      victoryTextEl.innerHTML = `
+        <strong>FUGA PELO BUEIRO FÉTIDO!</strong><br><br>
+        Sem hesitar, você arrancou a pesada grade de ferro do bueiro e mergulhou de cabeça nos túneis subterrâneos fétidos da cidade.<br><br>
+        Rastejando pelos detritos e lama no escuro total enquanto o rugido monstruoso ecoava pelos canos, você finalmente emergiu em um beco seguro na superfície. Você escapou do horror cósmico!
       `;
     }
   } else {
@@ -3677,8 +3728,12 @@ function resetAct3Puzzles() {
     }
   }
 
-  // 4. Reset do Grande Monstro
+  // 4. Reset do Grande Monstro e Cinemática
   grandeMonstroTriggered = false;
+  isFusionCinematic = false;
+  fusionCinematicTimer = 0;
+  fusionRoarPlayed = false;
+  screenShakeIntensity = 0;
   if (grandeMonstro) {
     grandeMonstro.destroy();
     grandeMonstro = null;
@@ -4579,7 +4634,8 @@ function animate(currentTime) {
         isPlayerDying ||
         !targetModalEl.classList.contains('hidden') ||
         !relicModalEl.classList.contains('hidden') ||
-        isDialogueChoiceActive
+        isDialogueChoiceActive ||
+        isFusionCinematic
       );
       const activeKeys = isAnyModalActive ? {} : keys;
       const playerUpdateRes = player.update(
@@ -4610,8 +4666,55 @@ function animate(currentTime) {
         act3Env.bounds.minZ + 8,
         act3Env.bounds.maxZ + 8
       );
-      camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, 0.08);
-      camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, 0.08);
+
+      // ── Animação Cinematográfica: Câmera vira para a fusão dos monstros ──
+      if (isFusionCinematic) {
+        fusionCinematicTimer += dt;
+        const fusionTargetCamX = -34.0;
+        const fusionTargetCamZ = 8.5;
+
+        if (fusionCinematicTimer < 1.3) {
+          // Fase 1: Câmera gira suavemente e viaja até enquadrar o ritual de fusão
+          const progress = Math.min(fusionCinematicTimer / 1.3, 1.0);
+          const ease = progress * progress * (3 - 2 * progress); // smoothstep
+          camera.position.x = THREE.MathUtils.lerp(fusionCamStart.x, fusionTargetCamX, ease);
+          camera.position.z = THREE.MathUtils.lerp(fusionCamStart.z, fusionTargetCamZ, ease);
+        } else if (fusionCinematicTimer < 4.2) {
+          // Fase 2: Foco dramático na fusão - os 4 monstros convergem e o Grande Monstro surge
+          if (fusionCinematicTimer >= 2.0 && !fusionRoarPlayed) {
+            fusionRoarPlayed = true;
+            playSound('monster_roar');
+            screenShakeIntensity = 0.55;
+            typeWriterDialogue(
+              'O DESPERTAR',
+              '💀 O GRANDE MONSTRO DE SANGUE DESPERTOU! A besta colossal se ergueu com fúria!'
+            );
+          }
+          screenShakeIntensity = Math.max(0, screenShakeIntensity - dt * 0.9);
+          const shakeX = (Math.random() - 0.5) * screenShakeIntensity;
+          const shakeZ = (Math.random() - 0.5) * screenShakeIntensity;
+          camera.position.x = fusionTargetCamX + shakeX;
+          camera.position.z = fusionTargetCamZ + shakeZ;
+        } else if (fusionCinematicTimer < 5.2) {
+          // Fase 3: Retorno suave da câmera para o jogador
+          const progress = Math.min((fusionCinematicTimer - 4.2) / 1.0, 1.0);
+          const ease = progress * progress * (3 - 2 * progress);
+          camera.position.x = THREE.MathUtils.lerp(fusionTargetCamX, targetCamX, ease);
+          camera.position.z = THREE.MathUtils.lerp(fusionTargetCamZ, targetCamZ, ease);
+        } else {
+          // Fim da cinemática: devolve controle total ao jogador e inicia a caçada
+          isFusionCinematic = false;
+          camera.position.x = targetCamX;
+          camera.position.z = targetCamZ;
+          typeWriterDialogue(
+            'FUJA!',
+            '🏃 O MONSTRO ESTÁ TE CAÇANDO! Corra pelos caminhos seguros antes que ele te alcance!'
+          );
+        }
+      } else {
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, 0.08);
+        camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, 0.08);
+      }
 
       // Check Lava Hazards (Mata instantaneamente e o jogador cai na lava)
       for (const lh of act3Env.lavaHazards) {
@@ -4644,7 +4747,7 @@ function animate(currentTime) {
         const pz = player.group.position.z;
         const onSafePath = act3Env.isPlayerOnSafePath ? act3Env.isPlayerOnSafePath(px, pz) : false;
 
-        if (!onSafePath && !isPlayerDying && !player.isFalling) {
+        if (!onSafePath && !isPlayerDying && !player.isFalling && !isFusionCinematic) {
           player.hp -= 30 * dt;
           player.noiseLevel = 2;
           playSound('hit');
@@ -4666,12 +4769,20 @@ function animate(currentTime) {
         !isPlayerDying
       ) {
         grandeMonstroTriggered = true;
-        // Fusão começa atrás do jogador (zona de spawn dos inimigos, X ≈ -44)
-        grandeMonstro = new GrandeMonstro(scene, -44.0, 0.0);
+        isFusionCinematic = true;
+        fusionCinematicTimer = 0;
+        fusionRoarPlayed = false;
+        fusionCamStart = { x: camera.position.x, z: camera.position.z };
+        screenShakeIntensity = 0.25;
+        player.moving = false;
+
+        // Fusão começa na câmara de entrada (X = -34.0, Z = 0.0) onde os monstros convergem
+        grandeMonstro = new GrandeMonstro(scene, -34.0, 0.0);
         grandeMonstro.startFusion();
+
         typeWriterDialogue(
-          'ALERTA CÓSMICO',
-          '🩸 Um rugido abissal ecoa pelas paredes! Vários Blood Monsters se fundem numa forma abominável — O GRANDE MONSTRO acordou! CORRA!'
+          'RITUAL DE SANGUE',
+          '🩸 O chão treme violentamente! As criaturas de sangue convergem e se fundem numa forma abominável...'
         );
       }
 
@@ -4683,7 +4794,7 @@ function animate(currentTime) {
       );
       if (grandeMonstro && !isPlayerDying && !isAnyPuzzleOrChoiceActive) {
         const gmResult = grandeMonstro.update(player.group.position, dt, elapsed);
-        if (gmResult && gmResult.attacked) {
+        if (!isFusionCinematic && gmResult && gmResult.attacked) {
           player.hp -= gmResult.damage;
           playSound('hit');
           typeWriterDialogue('GRANDE MONSTRO', '💀 A criatura colossal te atingiu com força devastadora! FUJA!');
@@ -4734,13 +4845,14 @@ function animate(currentTime) {
         !isVictory
       ) {
         cultistBridgeEventTriggered = true;
-        // Cultista materializa-se na frente do jogador antes do final da ponte
-        npc.group.position.set(126.5, 0.0, 0.0);
+        // Cultista materializa-se atrás do jogador na ponte (entre o monstro e o jogador)
+        const cultistX = Math.max(109.5, player.group.position.x - 3.8);
+        npc.group.position.set(cultistX, 0.0, 0.0);
         npc.group.visible = true;
         npc.material.opacity = 1.0;
         npc.cultLight.intensity = 3.2;
         npc.facing = 'side';
-        npc.direction = -1; // Olhando para o jogador à esquerda
+        npc.direction = 1; // Olhando para o jogador à frente (à direita)
         npc.isVanishing = false;
 
         // O Cultista ergue a mão e força o monstro a cessar o ataque
@@ -4801,7 +4913,7 @@ function animate(currentTime) {
       }
 
       currentPromptObject = closestObj;
-      if (closestObj) {
+      if (closestObj && !isFusionCinematic) {
         interactionPromptEl.textContent = closestObj.prompt;
         interactionPromptEl.classList.remove('hidden');
       } else {
