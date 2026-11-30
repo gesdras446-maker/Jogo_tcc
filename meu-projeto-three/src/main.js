@@ -873,9 +873,9 @@ const ENDINGS_DATA = [
     id: 1,
     number: '#1',
     title: 'Fuga pela Porta Ancestral',
-    desc: 'Você forçou as portas ancestrais de carvalho reforçado e escapou das catacumbas antes que o Grande Monstro pudesse alcançá-lo.',
+    desc: 'Você forçou a pesada porta ancestral e adentrou uma nova ala subterrânea desconhecida do calabouço antes que o monstro pudesse alcançá-lo.',
     icon: '🚪',
-    image: null,
+    image: '/ending_door.jpg',
     availableInDemo: true,
   },
   {
@@ -884,7 +884,7 @@ const ENDINGS_DATA = [
     title: 'Fuga pelo Bueiro Fétido',
     desc: 'Você arrancou a grade de ferro e rastejou pelos dejetos fétidos das galerias subterrâneas até alcançar a superfície em segurança.',
     icon: '🕳️',
-    image: null,
+    image: '/ending_sewer.jpg',
     availableInDemo: true,
   },
   {
@@ -2928,6 +2928,8 @@ function triggerEnding(endingId) {
   if (endingId === 4) {
     if (victoryImageWrapperEl && victoryImageEl) {
       victoryImageEl.src = '/assets/cthulhu.png';
+      victoryImageWrapperEl.style.borderColor = '#d500f9';
+      victoryImageWrapperEl.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.9), 0 0 25px rgba(213, 0, 249, 0.4)';
       victoryImageWrapperEl.classList.remove('hidden');
     }
     if (victoryQuoteEl) victoryQuoteEl.textContent = '"Ph\'nglui mglw\'nafh Cthulhu R\'lyeh wgah\'nagl fhtagn... O despertar cósmico começou."';
@@ -2938,17 +2940,27 @@ function triggerEnding(endingId) {
       `;
     }
   } else if (endingId === 1) {
-    if (victoryImageWrapperEl) victoryImageWrapperEl.classList.add('hidden');
-    if (victoryQuoteEl) victoryQuoteEl.textContent = '"A luz da superfície nunca pareceu tão preciosa após as catacumbas de sangue."';
+    if (victoryImageWrapperEl && victoryImageEl) {
+      victoryImageEl.src = '/ending_door.jpg';
+      victoryImageWrapperEl.style.borderColor = '#ffd54f';
+      victoryImageWrapperEl.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.9), 0 0 25px rgba(255, 213, 79, 0.4)';
+      victoryImageWrapperEl.classList.remove('hidden');
+    }
+    if (victoryQuoteEl) victoryQuoteEl.textContent = '"Atrás daquela pesada porta não havia o mundo exterior... apenas mais corredores e segredos esquecidos do calabouço."';
     if (victoryTextEl) {
       victoryTextEl.innerHTML = `
-        <strong>FUGA TRIUNFAL PELA PORTA ANCESTRAL!</strong><br><br>
-        Você correu com todas as suas forças e forçou a pesada porta ancestral de carvalho e ferro. As dobradiças milenares se romperam com um estalo ensurdecedor e você se atirou para fora do templo profano!<br><br>
-        O Grande Monstro rugiu em fúria atrás de você, mas as portas se fecharam em seu rastro. Você sobreviveu ao pesadelo e escapou com vida!
+        <strong>PASSAGEM PARA UMA NOVA ALA DO CALABOUÇO!</strong><br><br>
+        Você correu com todas as suas forças e forçou a pesada porta ancestral de carvalho e ferro. As dobradiças milenares cederam e você se atirou para dentro de uma nova área desconhecida das catacumbas!<br><br>
+        O Grande Monstro rugiu em fúria atrás da soleira, mas as pesadas portas se fecharam em seu rastro. Você escapou das garras da criatura... mas os mistérios das profundezas ainda continuam!
       `;
     }
   } else if (endingId === 2) {
-    if (victoryImageWrapperEl) victoryImageWrapperEl.classList.add('hidden');
+    if (victoryImageWrapperEl && victoryImageEl) {
+      victoryImageEl.src = '/ending_sewer.jpg';
+      victoryImageWrapperEl.style.borderColor = '#26a69a';
+      victoryImageWrapperEl.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.9), 0 0 25px rgba(38, 166, 154, 0.4)';
+      victoryImageWrapperEl.classList.remove('hidden');
+    }
     if (victoryQuoteEl) victoryQuoteEl.textContent = '"O cheiro nauseante do esgoto foi o ar mais puro que você já respirou."';
     if (victoryTextEl) {
       victoryTextEl.innerHTML = `
