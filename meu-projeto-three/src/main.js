@@ -2677,11 +2677,12 @@ function typeWriterDialogue(speaker, fullText, onComplete) {
     } else {
       typewriterTimeout = null;
       if (onComplete) onComplete();
-      // Auto-hide: 2 segundos após o texto terminar
+      // Auto-hide proporcional ao tamanho do texto (mínimo 6s, até 12s para textos de puzzles/enigmas)
+      const autoHideDelay = Math.max(6000, Math.min(12000, 4000 + fullText.length * 45));
       dialogueAutoHideTimer = setTimeout(() => {
         dialogueContainerEl.classList.add('hidden');
         dialogueAutoHideTimer = null;
-      }, 2000);
+      }, autoHideDelay);
     }
   }
   typeNextChar();
@@ -3815,7 +3816,11 @@ function resetPuzzles(resetAll = true) {
   }
 
   if (dungeonEnv && dungeonEnv.pathPuzzle) {
-    dungeonEnv.pathPuzzle.rerollSafePath();
+    if (resetAll) {
+      dungeonEnv.pathPuzzle.rerollSafePath();
+    } else {
+      dungeonEnv.pathPuzzle.resetPathTiles();
+    }
   }
 
   if (dungeonEnv && dungeonEnv.traps) {
