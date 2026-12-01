@@ -540,7 +540,7 @@ app.innerHTML = `
   <!-- Main Menu / Pause Menu / Settings Overlay -->
   <div class="menu-overlay" id="menuOverlay">
     <div class="menu-card" id="mainMenuCard">
-      <div class="menu-title" id="menuTitle">CALABOUÇO</div>
+      <div class="menu-title" id="menuTitle">MASMORRA IMPRONUNCIÁVEL</div>
       <div class="menu-subtitle" id="menuSubtitle">MENU PRINCIPAL</div>
 
       <!-- Player Profile Info in Menu -->
@@ -2618,6 +2618,8 @@ let isSecretEnding = false;
 let isActTransitioning = false;
 let lastNarrativeZone = -1;
 let currentPromptObject = null;
+// Cooldown de dano por colisão com inimigos (em segundos)
+let enemyTouchDamageCooldown = 0;
 let typewriterTimeout = null;
 let dialogueAutoHideTimer = null;
 
@@ -3005,6 +3007,11 @@ btnVictoryMenuEl.addEventListener('click', () => {
   act3ChoiceDialogShown = false;
   resetPuzzles(true);
   setAct(1);
+  // Apaga o save após o final, tornando o botão Continuar inativo
+  const playerKey = `dungeon_save_${currentPlayerName.toLowerCase()}`;
+  localStorage.removeItem(playerKey);
+  localStorage.removeItem('dungeon_save');
+  try { apiDeletePlayerProgress(currentPlayerName).catch(() => {}); } catch (e) {}
   openMenu();
 });
 
@@ -3050,6 +3057,11 @@ btnSecretMainMenuEl.addEventListener('click', () => {
   isGameStarted = false;
   resetPuzzles(true);
   setAct(1);
+  // Apaga o save após o final secreto, tornando o botão Continuar inativo
+  const playerKey = `dungeon_save_${currentPlayerName.toLowerCase()}`;
+  localStorage.removeItem(playerKey);
+  localStorage.removeItem('dungeon_save');
+  try { apiDeletePlayerProgress(currentPlayerName).catch(() => {}); } catch (e) {}
   openMenu();
 });
 
@@ -3195,7 +3207,7 @@ function updateMenuMode() {
       btnDevConsoleEl.textContent = '🔧 Comandos Dev (modoADM)';
     }
   } else {
-    menuTitleEl.textContent = 'CALABOUÇO';
+    menuTitleEl.textContent = 'MASMORRA IMPRONUNCIÁVEL';
     menuSubtitleEl.textContent = 'MENU PRINCIPAL';
 
     btnNewGameEl.style.display = 'flex';
@@ -4541,6 +4553,8 @@ function animate(currentTime) {
       }
 
       // Update Blind Blood Monsters
+      if (enemyTouchDamageCooldown > 0) enemyTouchDamageCooldown -= dt;
+
       dungeonEnemies.forEach((enemy) => {
         const res = enemy.updateBlindMonster(
           player.group.position,
@@ -4565,6 +4579,23 @@ function animate(currentTime) {
           if (player.hp <= 0) {
             player.hp = 0;
             startPlayerDeath(`O ${enemy.name} te atingiu com um golpe fulminante e você desmaiou!`);
+          }
+        }
+
+        // Dano por colisão: 10 de dano ao encostar no inimigo (1x por segundo)
+        if (!player.isFalling && !isPlayerDying && enemyTouchDamageCooldown <= 0) {
+          const edx = player.group.position.x - enemy.group.position.x;
+          const edz = player.group.position.z - enemy.group.position.z;
+          const eDist = Math.hypot(edx, edz);
+          if (eDist < 1.2) {
+            player.hp -= 10;
+            enemyTouchDamageCooldown = 1.0;
+            playSound('hit');
+            updateHUD();
+            if (player.hp <= 0) {
+              player.hp = 0;
+              startPlayerDeath(`O ${enemy.name} te esmagou ao encostar em você!`);
+            }
           }
         }
       });
@@ -4848,6 +4879,23 @@ function animate(currentTime) {
           if (player.hp <= 0) {
             player.hp = 0;
             startPlayerDeath(`O ${enemy.name} te atingiu com um golpe mortal e você desmaiou nas cinzas!`);
+          }
+        }
+
+        // Dano por colisão: 10 de dano ao encostar no inimigo (compartilha cooldown)
+        if (!player.isFalling && !isPlayerDying && enemyTouchDamageCooldown <= 0) {
+          const edx = player.group.position.x - enemy.group.position.x;
+          const edz = player.group.position.z - enemy.group.position.z;
+          const eDist = Math.hypot(edx, edz);
+          if (eDist < 1.2) {
+            player.hp -= 10;
+            enemyTouchDamageCooldown = 1.0;
+            playSound('hit');
+            updateHUD();
+            if (player.hp <= 0) {
+              player.hp = 0;
+              startPlayerDeath(`O ${enemy.name} te esmagou ao encostar em você!`);
+            }
           }
         }
       });

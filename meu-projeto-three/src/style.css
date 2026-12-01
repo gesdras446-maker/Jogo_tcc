@@ -402,15 +402,19 @@ canvas {
   bottom: 190px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(26, 35, 126, 0.92);
-  border: 2px solid #82b1ff;
+  background: transparent;
+  border: none;
   color: #ffffff;
   padding: 8px 18px;
   border-radius: 20px;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  box-shadow: 0 0 15px rgba(68, 138, 255, 0.6);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow:
+    0 0 8px rgba(130, 177, 255, 0.95),
+    0 0 18px rgba(68, 138, 255, 0.8),
+    2px 2px 6px rgba(0, 0, 0, 0.95),
+    -1px -1px 4px rgba(0, 0, 0, 0.9);
   pointer-events: none;
   z-index: 15;
   animation: pulsePrompt 1.2s infinite alternate ease-in-out;

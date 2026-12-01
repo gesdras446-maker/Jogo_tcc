@@ -56,7 +56,7 @@ export class Enemy {
     this.patrolRadius = options.patrolRadius || 3.0;
     this.speed = options.speed || 1.8;
     this.chaseSpeed = options.chaseSpeed || 3.8;
-    this.damage = options.damage || 25;
+    this.damage = options.damage || 10;
     this.attackRange = 1.0;
     this.attackCooldown = 0;
 

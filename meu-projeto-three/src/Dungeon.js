@@ -1553,13 +1553,14 @@ export function createDungeonEnvironment(scene) {
   stairsMesh.position.set(94.0, 0.05, 0);
   dungeonGroup.add(stairsMesh);
 
-  // Spawn Straw Bed in Cell (Câmara 1) — movida para o extremo oeste da cela (encostada na parede oeste)
+  // Spawn Straw Bed in Cell (Câmara 1) — escada encostada na parede norte da cela
   const spawnStairsMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(2.8, 2.8),
-    new THREE.MeshLambertMaterial({ map: stairsDownTex, transparent: true })
+    new THREE.MeshLambertMaterial({ map: stairsDownTex, transparent: true, side: THREE.DoubleSide })
   );
-  spawnStairsMesh.rotation.x = -Math.PI / 2;
-  spawnStairsMesh.position.set(-49.0, 0.02, 0);
+  // Vertical na parede norte: sem rotação X, apenas encostada na parede
+  spawnStairsMesh.rotation.x = 0;
+  spawnStairsMesh.position.set(-49.0, 1.4, -5.5); // y=1.4 para centralar verticalmente, z=-5.5 encostado na parede
   dungeonGroup.add(spawnStairsMesh);
 
   dungeonGroup.visible = false;
